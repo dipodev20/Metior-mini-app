@@ -96,8 +96,6 @@ main{max-width:1200px;margin:0 auto;padding:22px 16px 10px}
 .band{margin:28px 0;padding:16px 16px 6px;background:rgba(0,0,0,.05);border-radius:24px}
 .band-title{font:800 1.05rem Unbounded,sans-serif;margin-bottom:8px}
 .empty{color:var(--dim);padding:30px 0;text-align:center}
-.recent[hidden]{display:none}
-.recent{padding-bottom:10px}
 .about{max-width:62ch}
 .about p{color:#333}
 
@@ -118,6 +116,15 @@ main{max-width:1200px;margin:0 auto;padding:22px 16px 10px}
 .player .btn.ghost:hover{background:#fff;color:#000}
 .player :focus-visible{outline-color:#fff}
 .player iframe{flex:1;width:100%;border:0;background:#000}
+
+/* Экран «Недавно играли» (светлый, на весь экран) */
+.screen{background:#fff;color:#000}
+.screen .player-bar{border-bottom:1.5px solid #000}
+.screen .player-bar strong{display:block}
+.screen.player .btn.ghost{background:#fff;color:#000;border-color:#000}
+.screen.player .btn.ghost:hover{background:#000;color:#fff}
+.screen :focus-visible{outline-color:#000}
+.screen-body{flex:1;overflow-y:auto;width:100%;max-width:1200px;margin:0 auto;padding:22px 16px calc(24px + env(safe-area-inset-bottom))}
 
 /* Подвал */
 .foot{display:flex;flex-direction:column;align-items:center;gap:12px;padding:34px 16px calc(34px + env(safe-area-inset-bottom));border-top:1.5px solid #000;background:rgba(255,255,255,.88);text-align:center}

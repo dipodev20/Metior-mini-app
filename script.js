@@ -29,7 +29,7 @@ const I18N = {
   en: {
     title_home: 'Metior — HTML5 games in your browser', title_privacy: 'Privacy Policy — Metior',
     search_ph: 'Search games…', search_aria: 'Search games', menu_aria: 'Menu', sections: 'Sections',
-    catalog: 'Catalog', news: 'News', recent: 'Recently played', popular: 'Popular', new_games: 'New', about: 'About', privacy: 'Privacy Policy',
+    catalog: 'Catalog', news: 'News', recent: 'Recently played', popular: 'Popular', new_games: 'New', recent_empty: "You haven't played anything yet.", about: 'About', privacy: 'Privacy Policy',
     contacts: 'Contacts', settings: 'Settings', esc_note: 'Press Esc to close', games: 'Games',
     filter_aria: 'Filter by tag', all: 'All', favorites: 'Favorites', empty: 'Nothing found. Try another search or tag.',
     play: 'Play', by: 'By', fav_aria: 'Add to favorites', back: 'Back to catalog', fullscreen: 'Fullscreen',
@@ -41,7 +41,7 @@ const I18N = {
   ru: {
     title_home: 'Metior — HTML5-игры в браузере', title_privacy: 'Политика конфиденциальности — Metior',
     search_ph: 'Поиск игр…', search_aria: 'Поиск игр', menu_aria: 'Меню', sections: 'Разделы',
-    catalog: 'Каталог', news: 'Новости', recent: 'Недавно играли', popular: 'Популярное', new_games: 'Новинки', about: 'Об авторе', privacy: 'Политика конфиденциальности',
+    catalog: 'Каталог', news: 'Новости', recent: 'Недавно играли', popular: 'Популярное', new_games: 'Новинки', recent_empty: 'Вы пока ничего не запускали.', about: 'Об авторе', privacy: 'Политика конфиденциальности',
     contacts: 'Контакты', settings: 'Настройки', esc_note: 'Нажмите Esc, чтобы закрыть', games: 'Игры',
     filter_aria: 'Фильтр по тегам', all: 'Все', favorites: 'Избранное', empty: 'Ничего не найдено. Попробуйте другой запрос или тег.',
     play: 'Играть', by: 'Автор', fav_aria: 'В избранное', back: 'Назад в каталог', fullscreen: 'На весь экран',
@@ -124,7 +124,7 @@ function toggleFav(id) {
   store.set('metior_fav', f.includes(id) ? f.filter(x => x !== id) : [...f, id]);
 }
 function pushRecent(id) {
-  store.set('metior_recent', [id, ...store.get('metior_recent').filter(x => x !== id)].slice(0, 4));
+  store.set('metior_recent', [id, ...store.get('metior_recent').filter(x => x !== id)].slice(0, 24));
 }
 
 /* ================= Меню ================= */
@@ -141,7 +141,7 @@ function initMenu() {
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (document.body.classList.contains('menu-open')) set(false);
-    else if (location.hash.startsWith('#/game/')) location.hash = '#games';
+    else if (/^#\/(game\/|recent$)/.test(location.hash)) location.hash = '#games';
   });
 }
 
@@ -294,13 +294,13 @@ function renderGames() {
   grid.querySelectorAll('.reveal').forEach(n => io ? io.observe(n) : n.classList.add('in'));
 }
 
+// «Недавно играли» — отдельный экран (#/recent), а не блок на главной
 function renderRecent() {
-  const box = $('#recent');
+  const box = $('#recentTiles');
   if (!box) return;
   const list = store.get('metior_recent').map(id => GAMES.find(g => g.id === id)).filter(Boolean);
-  box.hidden = !list.length;
-  const nav = $('#navRecent'); if (nav) nav.hidden = !list.length;
-  $('#recentGrid').replaceChildren(...list.map(g => tile(g, 0, true)));
+  box.replaceChildren(...list.map(g => tile(g, 0, true)));
+  $('#recentEmpty').hidden = list.length > 0;
 }
 
 // Теги и «Избранное» — один горизонтальный ряд с прокруткой
@@ -339,6 +339,8 @@ function initCatalog() {
 function route() {
   const player = $('#player');
   if (!player) return;
+  const isRecent = location.hash === '#/recent', rs = $('#recentScreen');
+  if (rs) { rs.hidden = !isRecent; if (isRecent) renderRecent(); }
   const m = location.hash.match(/^#\/game\/([\w-]+)$/);
   const g = m && GAMES.find(x => x.id === decodeURIComponent(m[1]));
   const frame = $('#frame');
@@ -359,9 +361,8 @@ function route() {
   } else {
     player.hidden = true;
     frame.removeAttribute('src'); // останавливаем игру
-    document.body.classList.remove('lock');
+    document.body.classList.toggle('lock', isRecent);
     document.title = t(document.body.dataset.title || 'title_home');
-    renderRecent();
   }
 }
 

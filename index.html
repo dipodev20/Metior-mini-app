@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-title="title_home">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -32,11 +32,6 @@
   <section class="slider" id="slider" data-t-aria="news_aria" aria-roledescription="carousel">
     <div class="track" id="track"></div>
     <div class="dots" id="dots"></div>
-  </section>
-
-  <section id="recent" class="games recent" hidden>
-    <h2 data-t="recent"></h2>
-    <div class="hrow" id="recentGrid"></div>
   </section>
 
   <section id="games" class="games">
@@ -69,7 +64,7 @@
   <nav>
     <a href="#games"><span data-i="grid"></span><span data-t="catalog"></span></a>
     <a href="#slider"><span data-i="news"></span><span data-t="news"></span></a>
-    <a href="#recent" id="navRecent" hidden><span data-i="clock"></span><span data-t="recent"></span></a>
+    <a href="#/recent" id="navRecent"><span data-i="clock"></span><span data-t="recent"></span></a>
     <a href="#about"><span data-i="user"></span><span data-t="about"></span></a>
     <a href="privacy.html"><span data-i="shield"></span><span data-t="privacy"></span></a>
     <a href="#contacts"><span data-i="mail"></span><span data-t="contacts"></span></a>
@@ -89,6 +84,18 @@
   </div>
 </div>
 
+<div id="recentScreen" class="player screen" hidden>
+  <div class="player-bar">
+    <a class="btn ghost" href="#games"><span data-i="back"></span><span data-t="back"></span></a>
+    <strong data-t="recent"></strong>
+    <span></span>
+  </div>
+  <div class="screen-body">
+    <div class="tiles" id="recentTiles"></div>
+    <p class="empty" id="recentEmpty" hidden data-t="recent_empty"></p>
+  </div>
+</div>
+
 <div id="player" class="player" hidden>
   <div class="player-bar">
     <a class="btn ghost" href="#games"><span data-i="back"></span><span data-t="back"></span></a>
@@ -98,6 +105,6 @@
   <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </div>
 
-<script src="script.js"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>
