@@ -209,14 +209,13 @@ function initSlider() {
         a.href = '#/game/' + encodeURIComponent(g.id);
         a.style.setProperty('--h', hue(g.id));
         if (g.cover) {
-          // Обложка целиком; на широком экране поля заполняет её же размытая копия
+          // Обложка на весь слайд, без полей
           a.setAttribute('aria-label', g.title);
-          const bg = new Image(), art = new Image();
-          bg.className = 'slide-bg'; art.className = 'slide-art';
-          bg.src = art.src = assetUrl(g.cover);
-          bg.alt = ''; art.alt = g.title;
-          bg.setAttribute('aria-hidden', 'true');
-          a.append(bg, art, el('span', 'tag', t('popular')));
+          const art = new Image();
+          art.className = 'slide-art';
+          art.src = assetUrl(g.cover);
+          art.alt = g.title;
+          a.append(art, el('span', 'tag', t('popular')));
         } else {
           const txt = el('div', 'slide-text');
           txt.append(el('span', 'tag', t('popular')), el('h3', '', g.title), el('p', '', g.author + ' · ' + g.tags.map(tagName).join(', ')));

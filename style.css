@@ -49,16 +49,16 @@ main{max-width:1200px;margin:0 auto;padding:22px 16px 10px}
 /* Слайдер */
 .slider{position:relative;overflow:hidden;border-radius:20px;background:#000;color:#fff}
 .track{display:flex;transition:transform .8s var(--ease)}
-.slide{min-width:100%;min-height:clamp(190px,34vw,300px);padding:clamp(22px,5vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;text-decoration:none;background:radial-gradient(120% 140% at 100% 0,#333 0,#000 60%)}
+.slide{min-width:100%;aspect-ratio:2.5;max-height:420px;overflow:hidden;padding:clamp(14px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;text-decoration:none;background:radial-gradient(120% 140% at 100% 0,#333 0,#000 60%)}
 .slide .tag{font-size:.8rem;padding:3px 12px;border:1px solid #fff;border-radius:99px}
 .slide h3{font:800 clamp(1.4rem,4.5vw,2.6rem)/1.1 Unbounded,sans-serif;max-width:18ch}
 .slide p{color:#bbb;max-width:46ch}
+.slide:not(.slide-cover){padding:clamp(10px,3vw,48px) clamp(16px,4vw,48px) 34px;gap:8px}
 .slide:focus-visible{outline-color:#fff;outline-offset:-4px}
 .slide-game{flex-direction:row;align-items:center;gap:clamp(16px,4vw,36px);background:radial-gradient(120% 140% at 100% 0,hsl(var(--h) 55% 32%) 0,#000 62%)}
 .slide-game .gicon{width:clamp(92px,24vw,190px);flex:none;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .slide-cover{position:relative;overflow:hidden;padding:0;background:#000}
-.slide-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(24px) brightness(.85)}
-.slide-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.slide-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .slide-cover .tag{position:absolute;z-index:2;top:12px;left:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .slide-text{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
 .slide-game h3{font-size:clamp(1.3rem,4vw,2.3rem)}
