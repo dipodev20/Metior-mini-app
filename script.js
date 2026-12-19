@@ -6,6 +6,8 @@
 // Например: 'https://metior-games.pages.dev'. Пока пусто — игры берутся с этого же сайта (безопасный режим без localStorage).
 const GAMES_ORIGIN = '';
 // url и cover — пути внутри GAMES_ORIGIN (или сайта, если он пустой).
+// Необязательные поля: plays — число запусков (потом придёт из статистики), featured: true — закрепить в «Популярном».
+// Если cover нет, иконка рисуется сама: цветной градиент и первая буква названия.
 const GAMES = [
   { id: 'snake', title: 'Snake', author: 'Metior', tags: ['arcade', 'classic'], url: 'games/snake/index.html' },
   { id: 'meteor-catcher', title: 'Meteor Catcher', author: 'Metior', tags: ['arcade', 'space'], url: 'games/meteor-catcher/index.html' },
@@ -27,7 +29,7 @@ const I18N = {
   en: {
     title_home: 'Metior — HTML5 games in your browser', title_privacy: 'Privacy Policy — Metior',
     search_ph: 'Search games…', search_aria: 'Search games', menu_aria: 'Menu', sections: 'Sections',
-    catalog: 'Catalog', news: 'News', recent: 'Recently played', about: 'About', privacy: 'Privacy Policy',
+    catalog: 'Catalog', news: 'News', recent: 'Recently played', popular: 'Popular', new_games: 'New', about: 'About', privacy: 'Privacy Policy',
     contacts: 'Contacts', settings: 'Settings', esc_note: 'Press Esc to close', games: 'Games',
     filter_aria: 'Filter by tag', all: 'All', favorites: 'Favorites', empty: 'Nothing found. Try another search or tag.',
     play: 'Play', by: 'By', fav_aria: 'Add to favorites', back: 'Back to catalog', fullscreen: 'Fullscreen',
@@ -39,7 +41,7 @@ const I18N = {
   ru: {
     title_home: 'Metior — HTML5-игры в браузере', title_privacy: 'Политика конфиденциальности — Metior',
     search_ph: 'Поиск игр…', search_aria: 'Поиск игр', menu_aria: 'Меню', sections: 'Разделы',
-    catalog: 'Каталог', news: 'Новости', recent: 'Недавно играли', about: 'Об авторе', privacy: 'Политика конфиденциальности',
+    catalog: 'Каталог', news: 'Новости', recent: 'Недавно играли', popular: 'Популярное', new_games: 'Новинки', about: 'Об авторе', privacy: 'Политика конфиденциальности',
     contacts: 'Контакты', settings: 'Настройки', esc_note: 'Нажмите Esc, чтобы закрыть', games: 'Игры',
     filter_aria: 'Фильтр по тегам', all: 'Все', favorites: 'Избранное', empty: 'Ничего не найдено. Попробуйте другой запрос или тег.',
     play: 'Играть', by: 'Автор', fav_aria: 'В избранное', back: 'Назад в каталог', fullscreen: 'На весь экран',
@@ -143,6 +145,35 @@ function initMenu() {
   });
 }
 
+/* ================= Иконки игр, популярное ================= */
+const TILE = 100, GAP = 16; // должны совпадать с --tile и --gap в style.css
+const assetUrl = p => { try { return new URL(p, GAMES_ORIGIN || location.href).href; } catch { return p; } };
+const hue = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) % 360; }; // разный цвет у каждой игры
+const score = g => (g.plays || 0) + (g.featured ? 1e9 : 0);
+// Пока нет статистики и закреплённых игр, «популярными» считаются первые в списке.
+function popularGames(n) {
+  const ranked = [...GAMES].sort((a, b) => score(b) - score(a));
+  const real = ranked.filter(g => score(g) > 0);
+  return (real.length ? real : ranked).slice(0, n);
+}
+const newestGames = n => [...GAMES].reverse().slice(0, n);
+function gameIcon(g) {
+  const d = el('span', 'gicon');
+  d.style.setProperty('--h', hue(g.id));
+  d.append(el('b', '', ([...g.title][0] || '?').toUpperCase()));
+  if (g.cover) {
+    const img = new Image();
+    img.src = assetUrl(g.cover); img.alt = ''; img.loading = 'lazy';
+    img.addEventListener('error', () => img.remove()); // останется буква на градиенте
+    d.append(img);
+  }
+  return d;
+}
+// Слайдер: приветственная новость, затем популярные игры, затем остальные новости.
+function slideItems() {
+  return [...NEWS.slice(0, 1).map(news => ({ news })), ...popularGames(3).map(game => ({ game })), ...NEWS.slice(1).map(news => ({ news }))];
+}
+
 /* ================= Слайдер ================= */
 function initSlider() {
   const track = $('#track');
@@ -151,10 +182,22 @@ function initSlider() {
   let i = 0, timer = null;
   function build() {
     track.replaceChildren(); dots.replaceChildren();
-    NEWS.forEach((n, k) => {
-      const a = el('a', 'slide');
-      a.href = n.href;
-      a.append(el('span', 'tag', L(n.tag)), el('h3', '', L(n.title)), el('p', '', L(n.text)));
+    slideItems().forEach((n, k) => {
+      let a;
+      if (n.game) {
+        const g = n.game;
+        a = el('a', 'slide slide-game');
+        a.href = '#/game/' + encodeURIComponent(g.id);
+        a.style.setProperty('--h', hue(g.id));
+        const txt = el('div', 'slide-text');
+        const pill = el('span', 'pill'); pill.append(icon('play'), t('play'));
+        txt.append(el('span', 'tag', t('popular')), el('h3', '', g.title), el('p', '', g.author + ' · ' + g.tags.map(tagName).join(', ')), pill);
+        a.append(gameIcon(g), txt);
+      } else {
+        a = el('a', 'slide');
+        a.href = n.news.href;
+        a.append(el('span', 'tag', L(n.news.tag)), el('h3', '', L(n.news.title)), el('p', '', L(n.news.text)));
+      }
       track.append(a);
       const d = el('button');
       d.type = 'button';
@@ -192,23 +235,12 @@ const io = 'IntersectionObserver' in window
   ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 })
   : null;
 
-function card(g, idx) {
-  const a = el('article', 'card reveal');
-  a.style.transitionDelay = Math.min(idx, 8) * 60 + 'ms';
-  const c = el('div', 'cover');
-  if (g.cover) {
-    const img = new Image();
-    img.src = g.cover; img.alt = ''; img.loading = 'lazy';
-    img.addEventListener('error', () => { img.remove(); c.append(icon('gamepad', 'ph')); });
-    c.append(img);
-  } else c.append(icon('gamepad', 'ph'));
-  const info = el('div', 'info');
-  const tags = el('div', 'tags');
-  g.tags.forEach(k => tags.append(el('span', '', tagName(k))));
-  const play = el('a', 'btn');
-  play.append(icon('play'), t('play'));
-  play.href = '#/game/' + encodeURIComponent(g.id);
-  info.append(el('h3', '', g.title), el('p', 'author', t('by') + ': ' + g.author), tags, play);
+function tile(g, idx, still) {
+  const d = el('div', 'tile' + (still ? '' : ' reveal'));
+  if (!still) d.style.transitionDelay = Math.min(idx, 8) * 50 + 'ms';
+  const a = el('a', 'tile-link');
+  a.href = '#/game/' + encodeURIComponent(g.id);
+  a.append(gameIcon(g), el('span', 'tile-title', g.title), el('span', 'tile-sub', g.tags[0] ? tagName(g.tags[0]) : g.author));
   const fav = el('button', 'fav');
   fav.append(icon('heart'));
   fav.type = 'button';
@@ -219,9 +251,25 @@ function card(g, idx) {
     fav.setAttribute('aria-pressed', isFav(g.id));
     if (activeTag === '__fav') renderGames();
   });
-  a.append(c, fav, info);
-  return a;
+  d.append(a, fav);
+  return d;
 }
+
+// Горизонтальная полоса, которую можно листать: «Популярное» / «Новинки»
+function band(kind) {
+  const box = el('section', 'band');
+  const row = el('div', 'hrow');
+  (kind === 'popular' ? popularGames(10) : newestGames(10)).forEach(g => row.append(tile(g, 0, true)));
+  box.append(el('h3', 'band-title', t(kind === 'popular' ? 'popular' : 'new_games')), row);
+  return box;
+}
+
+const colsFor = () => {
+  const box = $('#games');
+  const w = (box && box.clientWidth) || innerWidth - 32;
+  return Math.max(1, Math.floor((w + GAP) / (TILE + GAP)));
+};
+const BAND_EVERY = 3; // полоса появляется после каждых трёх рядов плиток
 
 function renderGames() {
   const grid = $('#grid');
@@ -230,7 +278,15 @@ function renderGames() {
   const list = GAMES.filter(g =>
     (!activeTag || (activeTag === '__fav' ? isFav(g.id) : g.tags.includes(activeTag))) &&
     (!q || (g.title + ' ' + g.author + ' ' + g.tags.map(tagName).join(' ')).toLowerCase().includes(q)));
-  grid.replaceChildren(...list.map(card));
+  const per = colsFor() * BAND_EVERY, filtered = !!(activeTag || q);
+  const nodes = [];
+  for (let i = 0, b = 0; i < list.length; i += per, b++) {
+    const tiles = el('div', 'tiles');
+    list.slice(i, i + per).forEach((g, k) => tiles.append(tile(g, k)));
+    nodes.push(tiles);
+    if (!filtered && i + per < list.length) nodes.push(band(b % 2 ? 'new' : 'popular'));
+  }
+  grid.replaceChildren(...nodes);
   const em = $('#empty'), msg = em.querySelector('[data-t]');
   msg.dataset.t = GAMES.length ? 'empty' : 'coming_soon';
   msg.textContent = t(msg.dataset.t);
@@ -244,8 +300,7 @@ function renderRecent() {
   const list = store.get('metior_recent').map(id => GAMES.find(g => g.id === id)).filter(Boolean);
   box.hidden = !list.length;
   const nav = $('#navRecent'); if (nav) nav.hidden = !list.length;
-  $('#recentGrid').replaceChildren(...list.map(card));
-  box.querySelectorAll('.reveal').forEach(n => n.classList.add('in'));
+  $('#recentGrid').replaceChildren(...list.map(g => tile(g, 0, true)));
 }
 
 // Теги и «Избранное» — один горизонтальный ряд с прокруткой
@@ -273,6 +328,11 @@ function initCatalog() {
   $('#q').addEventListener('input', e => { query = e.target.value; renderGames(); });
   renderGames(); renderRecent();
   langHooks.push(() => { buildChips(); renderGames(); renderRecent(); });
+  let cols = colsFor(), rt = 0; // при смене числа колонок пересобираем ряды, чтобы полосы стояли после трёх рядов
+  addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { const c = colsFor(); if (c !== cols) { cols = c; renderGames(); } }, 150);
+  });
 }
 
 /* ================= Плеер (роутинг по #/game/id) ================= */
