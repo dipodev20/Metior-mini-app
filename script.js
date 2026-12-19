@@ -5,19 +5,26 @@
 // Сторонние игры должны жить на ОТДЕЛЬНОМ домене (другой origin), иначе они смогут добраться до данных сайта.
 // Например: 'https://metior-games.pages.dev'. Пока пусто — игры берутся с этого же сайта (безопасный режим без localStorage).
 const GAMES_ORIGIN = '';
-// url и cover — пути внутри GAMES_ORIGIN (или сайта, если он пустой).
+// url, icon и cover — пути внутри GAMES_ORIGIN (или сайта, если он пустой).
+// icon — квадратная иконка (плитка в каталоге), cover — широкая обложка (шапка карточки игры), desc — описание {en, ru}, абзацы через пустую строку.
 // Необязательные поля: plays — число запусков (потом придёт из статистики), featured: true — закрепить в «Популярном».
-// Если cover нет, иконка рисуется сама: цветной градиент и первая буква названия.
+// Если icon нет, иконка рисуется сама: цветной градиент и первая буква названия.
 const GAMES = [
-  { id: 'snake', title: 'Snake', author: 'Metior', tags: ['arcade', 'classic'], url: 'games/snake/index.html' },
-  { id: 'meteor-catcher', title: 'Meteor Catcher', author: 'Metior', tags: ['arcade', 'space'], url: 'games/meteor-catcher/index.html' },
-  // Пример новой игры — скопируйте строку и поправьте:
-  // { id: 'my-game', title: 'My Game', author: 'Имя автора', tags: ['arcade'], cover: 'games/my-game/cover.png', url: 'games/my-game/index.html' },
+  {
+    id: 'box-parkour', title: 'Box Parkour', author: 'Metior', tags: ['parkour', '3d', 'adventure'],
+    icon: 'games/box-parkour/icon.webp', cover: 'games/box-parkour/cover.webp', url: 'games/box-parkour/index.html',
+    desc: {
+      en: 'Run, jump and climb through colorful 3D obstacle courses as a box-headed hero.\n\nBeat levels in Adventure mode or see how far you can get in Endless Run. Collect coins and spend them in the shop on outfits, hats, pets, trails and emotes.\n\nControls: WASD to run, Shift to sprint, Space to jump, E for emotes. On a phone use the on-screen stick and buttons. Best played in landscape.',
+      ru: 'Бегай, прыгай и взбирайся по яркой 3D-полосе препятствий за героя с коробкой вместо головы.\n\nПроходи уровни в режиме Adventure или проверь, как далеко сможешь убежать в Endless Run. Собирай монеты и покупай в магазине одежду, шляпы, питомцев, следы и эмоции.\n\nУправление: WASD — бег, Shift — ускорение, пробел — прыжок, E — эмоция. На телефоне — стик и кнопки на экране. Лучше играть в горизонтальном режиме.'
+    }
+  },
+  // Пример новой игры — скопируйте блок и поправьте:
+  // { id: 'my-game', title: 'My Game', author: 'Имя автора', tags: ['arcade'], icon: 'games/my-game/icon.webp', cover: 'games/my-game/cover.webp', url: 'games/my-game/index.html', desc: { en: '…', ru: '…' } },
 ];
 const TAGS = {
   arcade: { en: 'Arcade', ru: 'Аркада' }, space: { en: 'Space', ru: 'Космос' },
   adventure: { en: 'Adventure', ru: 'Приключения' }, pixel: { en: 'Pixel art', ru: 'Пиксель-арт' },
-  classic: { en: 'Classic', ru: 'Классика' }
+  classic: { en: 'Classic', ru: 'Классика' }, parkour: { en: 'Parkour', ru: 'Паркур' }, '3d': { en: '3D', ru: '3D' }
 };
 // Slider: новости и анонсы. href — ссылка, куда ведёт слайд.
 const NEWS = [
@@ -32,7 +39,7 @@ const I18N = {
     catalog: 'Catalog', news: 'News', recent: 'Recently played', popular: 'Popular', new_games: 'New', recent_empty: "You haven't played anything yet.", about: 'About', privacy: 'Privacy Policy',
     contacts: 'Contacts', settings: 'Settings', esc_note: 'Press Esc to close', games: 'Games',
     filter_aria: 'Filter by tag', all: 'All', favorites: 'Favorites', empty: 'Nothing found. Try another search or tag.',
-    play: 'Play', by: 'By', fav_aria: 'Add to favorites', back: 'Back to catalog', fullscreen: 'Fullscreen',
+    play: 'Play', about_game: 'About the game', by: 'By', fav_aria: 'Add to favorites', back: 'Back to catalog', fullscreen: 'Fullscreen',
     about_title: 'About the author',
     about_text: 'Metior is a small showcase of browser HTML5 games. Play free, with no install or sign-up. Want to submit your game or suggest an idea? Write to',
     rights: 'Games belong to their authors.', language: 'Language',
@@ -44,7 +51,7 @@ const I18N = {
     catalog: 'Каталог', news: 'Новости', recent: 'Недавно играли', popular: 'Популярное', new_games: 'Новинки', recent_empty: 'Вы пока ничего не запускали.', about: 'Об авторе', privacy: 'Политика конфиденциальности',
     contacts: 'Контакты', settings: 'Настройки', esc_note: 'Нажмите Esc, чтобы закрыть', games: 'Игры',
     filter_aria: 'Фильтр по тегам', all: 'Все', favorites: 'Избранное', empty: 'Ничего не найдено. Попробуйте другой запрос или тег.',
-    play: 'Играть', by: 'Автор', fav_aria: 'В избранное', back: 'Назад в каталог', fullscreen: 'На весь экран',
+    play: 'Играть', about_game: 'Об игре', by: 'Автор', fav_aria: 'В избранное', back: 'Назад в каталог', fullscreen: 'На весь экран',
     about_title: 'Об авторе',
     about_text: 'Metior — небольшая витрина браузерных HTML5-игр. Играйте бесплатно, без установки и регистрации. Хотите разместить свою игру или предложить идею — напишите на',
     rights: 'Игры принадлежат их авторам.', language: 'Язык',
@@ -141,7 +148,9 @@ function initMenu() {
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (document.body.classList.contains('menu-open')) set(false);
-    else if (/^#\/(game\/|recent$)/.test(location.hash)) location.hash = '#games';
+    else if (location.hash.startsWith('#/play/')) leavePlayer();
+    else if (location.hash.startsWith('#/game/')) closeSheet();
+    else if (location.hash === '#/recent') location.hash = '#games';
   });
 }
 
@@ -161,9 +170,9 @@ function gameIcon(g) {
   const d = el('span', 'gicon');
   d.style.setProperty('--h', hue(g.id));
   d.append(el('b', '', ([...g.title][0] || '?').toUpperCase()));
-  if (g.cover) {
+  if (g.icon) {
     const img = new Image();
-    img.src = assetUrl(g.cover); img.alt = ''; img.loading = 'lazy';
+    img.src = assetUrl(g.icon); img.alt = ''; img.loading = 'lazy';
     img.addEventListener('error', () => img.remove()); // останется буква на градиенте
     d.append(img);
   }
@@ -244,6 +253,7 @@ function tile(g, idx, still) {
   const fav = el('button', 'fav');
   fav.append(icon('heart'));
   fav.type = 'button';
+  fav.dataset.id = g.id;
   fav.setAttribute('aria-label', t('fav_aria') + ': ' + g.title);
   fav.setAttribute('aria-pressed', isFav(g.id));
   fav.addEventListener('click', () => {
@@ -335,16 +345,94 @@ function initCatalog() {
   });
 }
 
-/* ================= Плеер (роутинг по #/game/id) ================= */
+/* ================= Карточка игры и плеер =================
+   #/game/id — карточка снизу (обложка, иконка, название, описание, кнопка PLAY)
+   #/play/id — сама игра на весь экран. Запись в history хранит глубину d, чтобы «назад» не росла история. */
+const depth = () => (history.state && history.state.d) || 0;
+function go(h) {
+  if (location.hash === h) return;
+  history.pushState({ d: depth() + 1 }, '', h);
+  route();
+}
+// Вернуться на шаг назад; если страницу открыли сразу по ссылке (истории нет), заменяем адрес на target
+function back(target) {
+  if (depth() > 0) history.back();
+  else { history.replaceState(null, '', target || location.pathname + location.search); route(); }
+}
+const closeSheet = () => back();
+const leavePlayer = () => { const m = location.hash.match(/^#\/play\/([\w-]+)$/); back(m ? '#/game/' + m[1] : ''); };
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#/game/"], a[href^="#/play/"]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  go(a.getAttribute('href'));
+});
+
+let lastHash = null, recentOpen = false, sheetId = null, sheetTimer = 0;
+const gameById = h => { const m = h.match(/^#\/(?:game|play)\/([\w-]+)$/); return m && GAMES.find(x => x.id === decodeURIComponent(m[1])); };
+
+function fillSheet(g) {
+  $('#sheetCover').replaceChildren();
+  if (g.cover) {
+    const img = new Image();
+    img.src = assetUrl(g.cover); img.alt = '';
+    img.addEventListener('error', () => img.remove());
+    $('#sheetCover').append(img);
+  }
+  $('#sheetCover').style.setProperty('--h', hue(g.id));
+  $('#sheetIcon').replaceChildren(gameIcon(g));
+  $('#sheetTitle').textContent = g.title;
+  $('#sheetMeta').textContent = g.author + ' · ' + g.tags.map(tagName).join(', ');
+  const desc = g.desc ? L(g.desc) : '';
+  $('#sheetDesc').replaceChildren(...desc.split(/\n\s*\n/).filter(Boolean).map(p => el('p', '', p.trim())));
+  $('#sheetAbout').hidden = !desc;
+  $('#sheetPlay').href = '#/play/' + encodeURIComponent(g.id);
+  const fav = $('#sheetFav');
+  fav.setAttribute('aria-pressed', isFav(g.id));
+  fav.setAttribute('aria-label', t('fav_aria') + ': ' + g.title);
+}
+function showSheet(g) {
+  const sheet = $('#sheet');
+  clearTimeout(sheetTimer);
+  sheet.classList.remove('closing');
+  if (sheetId !== g.id || sheet.hidden) { fillSheet(g); $('#sheetScroll').scrollTop = 0; }
+  if (sheet.hidden) {
+    sheet.hidden = false;
+    $('#sheetPlay').focus({ preventScroll: true });
+  }
+  sheetId = g.id;
+}
+function hideSheet(now) {
+  const sheet = $('#sheet');
+  clearTimeout(sheetTimer);
+  if (now) { sheet.hidden = true; sheet.classList.remove('closing'); $('#sheetCard').style.transform = ''; sheetId = null; return; }
+  if (sheet.hidden || sheet.classList.contains('closing')) return;
+  $('#sheetCard').style.transform = '';
+  sheet.classList.add('closing');
+  sheetId = null;
+  sheetTimer = setTimeout(() => { sheet.hidden = true; sheet.classList.remove('closing'); }, 240);
+}
+
+// Каждый запуск — новый iframe: игра не оставляет записей в истории браузера и точно останавливается при выходе
+function freshFrame() {
+  const old = $('#frame'), f = old.cloneNode(false);
+  f.removeAttribute('src'); f.removeAttribute('sandbox');
+  old.replaceWith(f);
+  return f;
+}
+
 function route() {
   const player = $('#player');
-  if (!player) return;
-  const isRecent = location.hash === '#/recent', rs = $('#recentScreen');
-  if (rs) { rs.hidden = !isRecent; if (isRecent) renderRecent(); }
-  const m = location.hash.match(/^#\/game\/([\w-]+)$/);
-  const g = m && GAMES.find(x => x.id === decodeURIComponent(m[1]));
-  const frame = $('#frame');
-  if (g) {
+  if (!player || location.hash === lastHash) return;
+  lastHash = location.hash;
+  const h = location.hash, frame = freshFrame();
+  const g = gameById(h), playing = !!g && h.startsWith('#/play/'), sheetOn = !!g && !playing;
+  if (h === '#/recent') recentOpen = true;
+  else if (!g) recentOpen = false; // «Недавние» остаются под карточкой, пока она открыта
+  const rs = $('#recentScreen');
+  if (rs) { rs.hidden = !recentOpen; if (recentOpen) renderRecent(); }
+
+  if (playing) {
     let u;
     try { u = new URL(g.url, GAMES_ORIGIN || location.href); } catch { return; }
     if (!['http:', 'https:', 'file:'].includes(u.protocol)) return; // блокируем javascript: и data:
@@ -355,22 +443,62 @@ function route() {
     frame.title = g.title;
     frame.src = u.href;
     player.hidden = false;
-    document.body.classList.add('lock');
     document.title = g.title + ' — Metior';
     pushRecent(g.id);
   } else {
     player.hidden = true;
-    frame.removeAttribute('src'); // останавливаем игру
-    document.body.classList.toggle('lock', isRecent);
-    document.title = t(document.body.dataset.title || 'title_home');
+    document.title = sheetOn ? g.title + ' — Metior' : t(document.body.dataset.title || 'title_home');
   }
+  if (sheetOn) showSheet(g);
+  else if (playing) hideSheet(true); // под игрой карточка не нужна
+  else hideSheet();
+  document.body.classList.toggle('lock', !!g || recentOpen);
+}
+
+function initSheet() {
+  const sheet = $('#sheet');
+  if (!sheet) return;
+  sheet.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheet));
+  $('#sheetFav').addEventListener('click', () => {
+    const g = GAMES.find(x => x.id === sheetId);
+    if (!g) return;
+    toggleFav(g.id);
+    const on = isFav(g.id);
+    $('#sheetFav').setAttribute('aria-pressed', on);
+    document.querySelectorAll('.fav[data-id="' + g.id + '"]').forEach(b => b.setAttribute('aria-pressed', on));
+    if (activeTag === '__fav') renderGames();
+  });
+  langHooks.push(() => { const g = GAMES.find(x => x.id === sheetId); if (g) fillSheet(g); });
+
+  // Свайп вниз закрывает карточку (когда содержимое прокручено к началу)
+  const card = $('#sheetCard'), scroller = $('#sheetScroll');
+  let y0 = null, dy = 0, dragging = false;
+  card.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; dragging = false; }, { passive: true });
+  card.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (!dragging && dy > 8 && scroller.scrollTop <= 0) { dragging = true; card.style.transition = 'none'; }
+    if (dragging) { e.preventDefault(); card.style.transform = 'translateY(' + Math.max(0, dy) + 'px)'; }
+  }, { passive: false });
+  const end = () => {
+    if (y0 === null) return;
+    const far = dragging && dy > 110;
+    card.style.transition = '';
+    if (far) closeSheet(); else card.style.transform = '';
+    y0 = null; dragging = false;
+  };
+  card.addEventListener('touchend', end);
+  card.addEventListener('touchcancel', end);
 }
 
 function initPlayer() {
   const fs = $('#fsBtn');
   if (!fs) return;
   fs.addEventListener('click', () => { const f = $('#frame'); if (f.requestFullscreen) f.requestFullscreen(); });
+  $('#playerBack').addEventListener('click', e => { e.preventDefault(); leavePlayer(); });
+  initSheet();
   window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
   route();
 }
 

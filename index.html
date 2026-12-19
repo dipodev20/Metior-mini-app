@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body data-title="title_home">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -96,15 +96,39 @@
   </div>
 </div>
 
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-scrim" data-close></div>
+  <section class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
+    <div class="sheet-scroll" id="sheetScroll">
+      <button type="button" class="iconbtn sheet-x" data-close data-t-aria="close"><span data-i="x"></span></button>
+      <div class="sheet-cover" id="sheetCover"></div>
+      <div class="sheet-head">
+        <span class="sheet-icon" id="sheetIcon"></span>
+        <div class="sheet-name">
+          <h2 id="sheetTitle"></h2>
+          <p id="sheetMeta"></p>
+        </div>
+        <button type="button" class="fav sheet-fav" id="sheetFav"><span data-i="heart"></span></button>
+      </div>
+      <div class="sheet-about" id="sheetAbout">
+        <h3 data-t="about_game"></h3>
+        <div id="sheetDesc"></div>
+      </div>
+    </div>
+    <div class="sheet-bar"><a class="sheet-play" id="sheetPlay" href="#games"><span data-i="play"></span><span data-t="play"></span></a></div>
+  </section>
+</div>
+
 <div id="player" class="player" hidden>
   <div class="player-bar">
-    <a class="btn ghost" href="#games"><span data-i="back"></span><span data-t="back"></span></a>
+    <a class="btn ghost" id="playerBack" href="#games"><span data-i="back"></span><span data-t="back"></span></a>
     <strong id="playerTitle"></strong>
     <button class="btn ghost" id="fsBtn" type="button"><span data-i="expand"></span><span data-t="fullscreen"></span></button>
   </div>
   <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </div>
 
-<script src="script.js?v=3"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

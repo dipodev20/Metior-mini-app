@@ -72,20 +72,23 @@ Metior-mini-app/
 ├── logo.png        # logo
 ├── favicon.png     # site icon
 └── games/          # games
-    ├── snake/index.html
-    └── meteor-catcher/index.html
+    └── box-parkour/    # index.html, icon.webp, cover.webp
 ```
 
 ## ➕ Adding a game (for the maintainer)
 
-1. Put the game into `games/<game-id>/index.html`.
-2. Add a line to the `GAMES` array in `script.js`:
+1. Put the game into `games/<game-id>/index.html`, plus a square `icon.webp` (catalog tile) and a wide `cover.webp` (top of the game card).
+2. Add a block to the `GAMES` array in `script.js`:
 
 ```js
-{ id: 'my-game', title: 'My Game', author: 'Author name', tags: ['arcade'], cover: 'games/my-game/cover.png', url: 'games/my-game/index.html' },
+{
+  id: 'my-game', title: 'My Game', author: 'Author name', tags: ['arcade'],
+  icon: 'games/my-game/icon.webp', cover: 'games/my-game/cover.webp', url: 'games/my-game/index.html',
+  desc: { en: 'Short description.', ru: 'Короткое описание.' }
+},
 ```
 
-3. Commit, and the game appears in the catalog.
+3. Commit, and the game appears in the catalog. Tapping a game opens a bottom card (cover, icon, title, description, **PLAY** button).
 
 To host games on a separate domain, put them there and set the address in `script.js`:
 
