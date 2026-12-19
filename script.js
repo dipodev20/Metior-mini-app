@@ -7,15 +7,25 @@
 const GAMES_ORIGIN = '';
 // url, icon и cover — пути внутри GAMES_ORIGIN (или сайта, если он пустой).
 // icon — квадратная иконка (плитка в каталоге), cover — широкая обложка (шапка карточки игры), desc — описание {en, ru}, абзацы через пустую строку.
+// coverRatio — пропорции обложки (ширина/высота, по умолчанию 2.2). perms — разрешения для игры в iframe (camera, microphone, screen-wake-lock).
+// trusted: true — только для СВОИХ игр: даёт игре доступ к localStorage и камере (allow-same-origin). Чужие игры так не помечайте.
 // Необязательные поля: plays — число запусков (потом придёт из статистики), featured: true — закрепить в «Популярном».
 // Если icon нет, иконка рисуется сама: цветной градиент и первая буква названия.
 const GAMES = [
   {
     id: 'box-parkour', title: 'Box Parkour', author: 'Metior', tags: ['parkour', '3d', 'adventure'],
-    icon: 'games/box-parkour/icon.webp', cover: 'games/box-parkour/cover.webp', url: 'games/box-parkour/index.html',
+    icon: 'games/box-parkour/icon.webp', cover: 'games/box-parkour/cover.webp', coverRatio: 2.5, url: 'games/box-parkour/index.html',
     desc: {
       en: 'Run, jump and climb through colorful 3D obstacle courses as a box-headed hero.\n\nBeat levels in Adventure mode or see how far you can get in Endless Run. Collect coins and spend them in the shop on outfits, hats, pets, trails and emotes.\n\nControls: WASD to run, Shift to sprint, Space to jump, E for emotes. On a phone use the on-screen stick and buttons. Best played in landscape.',
       ru: 'Бегай, прыгай и взбирайся по яркой 3D-полосе препятствий за героя с коробкой вместо головы.\n\nПроходи уровни в режиме Adventure или проверь, как далеко сможешь убежать в Endless Run. Собирай монеты и покупай в магазине одежду, шляпы, питомцев, следы и эмоции.\n\nУправление: WASD — бег, Shift — ускорение, пробел — прыжок, E — эмоция. На телефоне — стик и кнопки на экране. Лучше играть в горизонтальном режиме.'
+    }
+  },
+  {
+    id: 'tracear', title: 'TraceAR', author: 'Metior', tags: ['tool', 'art'], perms: ['camera', 'screen-wake-lock'], trusted: true,
+    icon: 'games/tracear/icon.webp', cover: 'games/tracear/cover.webp', coverRatio: 1.78, url: 'games/tracear/index.html',
+    desc: {
+      en: 'Trace any picture by hand with your phone camera. Pick a photo, point the camera at a sheet of paper, and the image appears on screen at the opacity you choose. Just draw over it with a pencil.\n\nMove the image with one finger, scale and rotate it with two, double-tap to reset. You can flip it, switch to outline mode, turn on a grid or lock the image in place.\n\nThe camera only shows the picture live. Nothing is recorded or uploaded. Works best with the phone held steady over the paper, for example on a stand.',
+      ru: 'Обводи любую картинку от руки с помощью камеры телефона. Выбери фото, наведи камеру на лист бумаги, и изображение появится на экране с нужной прозрачностью. Остаётся обвести его карандашом.\n\nДвигай картинку одним пальцем, масштабируй и поворачивай двумя, двойной тап сбрасывает положение. Можно отразить изображение, включить режим контура или сетку и зафиксировать картинку.\n\nКамера нужна только для живого изображения: ничего не записывается и не отправляется. Лучше всего держать телефон неподвижно над листом, например на подставке.'
     }
   },
   // Пример новой игры — скопируйте блок и поправьте:
@@ -24,7 +34,7 @@ const GAMES = [
 const TAGS = {
   arcade: { en: 'Arcade', ru: 'Аркада' }, space: { en: 'Space', ru: 'Космос' },
   adventure: { en: 'Adventure', ru: 'Приключения' }, pixel: { en: 'Pixel art', ru: 'Пиксель-арт' },
-  classic: { en: 'Classic', ru: 'Классика' }, parkour: { en: 'Parkour', ru: 'Паркур' }, '3d': { en: '3D', ru: '3D' }
+  classic: { en: 'Classic', ru: 'Классика' }, parkour: { en: 'Parkour', ru: 'Паркур' }, '3d': { en: '3D', ru: '3D' }, tool: { en: 'Tool', ru: 'Инструмент' }, art: { en: 'Drawing', ru: 'Рисование' }
 };
 // Slider: новости и анонсы. href — ссылка, куда ведёт слайд.
 const NEWS = [
@@ -368,6 +378,7 @@ document.addEventListener('click', e => {
   go(a.getAttribute('href'));
 });
 
+const PERMS = ['camera', 'microphone', 'screen-wake-lock']; // что вообще можно выдать играм
 let lastHash = null, recentOpen = false, sheetId = null, sheetTimer = 0;
 const gameById = h => { const m = h.match(/^#\/(?:game|play)\/([\w-]+)$/); return m && GAMES.find(x => x.id === decodeURIComponent(m[1])); };
 
@@ -380,6 +391,7 @@ function fillSheet(g) {
     $('#sheetCover').append(img);
   }
   $('#sheetCover').style.setProperty('--h', hue(g.id));
+  $('#sheetCover').style.aspectRatio = String(g.coverRatio || 2.2);
   $('#sheetIcon').replaceChildren(gameIcon(g));
   $('#sheetTitle').textContent = g.title;
   $('#sheetMeta').textContent = g.author + ' · ' + g.tags.map(tagName).join(', ');
@@ -398,7 +410,7 @@ function showSheet(g) {
   if (sheetId !== g.id || sheet.hidden) { fillSheet(g); $('#sheetScroll').scrollTop = 0; }
   if (sheet.hidden) {
     sheet.hidden = false;
-    $('#sheetPlay').focus({ preventScroll: true });
+    $('#sheetCard').focus({ preventScroll: true });
   }
   sheetId = g.id;
 }
@@ -436,9 +448,12 @@ function route() {
     let u;
     try { u = new URL(g.url, GAMES_ORIGIN || location.href); } catch { return; }
     if (!['http:', 'https:', 'file:'].includes(u.protocol)) return; // блокируем javascript: и data:
-    // Песочница: allow-same-origin даём ТОЛЬКО играм с другого origin. Игра с того же origin, что и сайт,
-    // с allow-same-origin смогла бы читать данные сайта и снять свою песочницу.
-    frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock allow-forms allow-popups' + (u.origin !== location.origin ? ' allow-same-origin' : ''));
+    // Песочница: allow-same-origin даём играм с другого origin и своим проверенным играм (trusted: true).
+    // Чужая игра с того же origin, что и сайт, с allow-same-origin смогла бы читать данные сайта и снять свою песочницу.
+    // Без allow-same-origin у игры «пустой» origin: не работают localStorage и доступ к камере.
+    const trust = g.trusted === true || u.origin !== location.origin;
+    frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock allow-forms allow-popups' + (trust ? ' allow-same-origin' : ''));
+    frame.setAttribute('allow', ['fullscreen', 'autoplay', 'gamepad', ...(g.perms || []).filter(x => PERMS.includes(x))].join('; '));
     $('#playerTitle').textContent = g.title;
     frame.title = g.title;
     frame.src = u.href;

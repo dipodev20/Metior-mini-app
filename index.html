@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body data-title="title_home">
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -98,7 +98,7 @@
 
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-scrim" data-close></div>
-  <section class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <section class="sheet-card" id="sheetCard" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <span class="sheet-grab" aria-hidden="true"></span>
     <div class="sheet-scroll" id="sheetScroll">
       <button type="button" class="iconbtn sheet-x" data-close data-t-aria="close"><span data-i="x"></span></button>
@@ -129,6 +129,6 @@
   <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
 </div>
 
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

@@ -72,7 +72,8 @@ Metior-mini-app/
 ├── logo.png        # logo
 ├── favicon.png     # site icon
 └── games/          # games
-    └── box-parkour/    # index.html, icon.webp, cover.webp
+    ├── box-parkour/    # index.html, icon.webp, cover.webp
+    └── tracear/        # index.html, icon.webp, cover.webp
 ```
 
 ## ➕ Adding a game (for the maintainer)
@@ -87,6 +88,8 @@ Metior-mini-app/
   desc: { en: 'Short description.', ru: 'Короткое описание.' }
 },
 ```
+
+Optional fields: `coverRatio` (cover width / height, default 2.2), `perms: ['camera']` (permissions for the game frame: `camera`, `microphone`, `screen-wake-lock`) and `trusted: true`. **Use `trusted` only for your own games**: it lets the game use `localStorage` and the camera, but also lifts the isolation from the site's data. Third-party games must stay without it.
 
 3. Commit, and the game appears in the catalog. Tapping a game opens a bottom card (cover, icon, title, description, **PLAY** button).
 
