@@ -56,11 +56,15 @@ main{max-width:1200px;margin:0 auto;padding:22px 16px 10px}
 .slide:focus-visible{outline-color:#fff;outline-offset:-4px}
 .slide-game{flex-direction:row;align-items:center;gap:clamp(16px,4vw,36px);background:radial-gradient(120% 140% at 100% 0,hsl(var(--h) 55% 32%) 0,#000 62%)}
 .slide-game .gicon{width:clamp(92px,24vw,190px);flex:none;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.slide-cover{position:relative;overflow:hidden;padding:0;background:#000}
+.slide-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(24px) brightness(.85)}
+.slide-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.slide-cover .tag{position:absolute;z-index:2;top:12px;left:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .slide-text{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
 .slide-game h3{font-size:clamp(1.3rem,4vw,2.3rem)}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;background:#fff;color:#000;font:600 .9rem Inter,sans-serif}
 .dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px}
-.dots button{width:9px;height:9px;padding:0;border-radius:99px;border:1px solid #fff;background:transparent;cursor:pointer;transition:width .35s var(--ease),background .2s}
+.dots button{width:9px;height:9px;padding:0;border-radius:99px;border:1px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer;transition:width .35s var(--ease),background .2s}
 .dots button.on{width:28px;background:#fff}
 
 /* Игры */

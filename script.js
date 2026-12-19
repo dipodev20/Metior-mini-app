@@ -205,13 +205,23 @@ function initSlider() {
       let a;
       if (n.game) {
         const g = n.game;
-        a = el('a', 'slide slide-game');
+        a = el('a', 'slide slide-game' + (g.cover ? ' slide-cover' : ''));
         a.href = '#/game/' + encodeURIComponent(g.id);
         a.style.setProperty('--h', hue(g.id));
-        const txt = el('div', 'slide-text');
-        const pill = el('span', 'pill'); pill.append(icon('play'), t('play'));
-        txt.append(el('span', 'tag', t('popular')), el('h3', '', g.title), el('p', '', g.author + ' · ' + g.tags.map(tagName).join(', ')), pill);
-        a.append(gameIcon(g), txt);
+        if (g.cover) {
+          // Обложка целиком; на широком экране поля заполняет её же размытая копия
+          a.setAttribute('aria-label', g.title);
+          const bg = new Image(), art = new Image();
+          bg.className = 'slide-bg'; art.className = 'slide-art';
+          bg.src = art.src = assetUrl(g.cover);
+          bg.alt = ''; art.alt = g.title;
+          bg.setAttribute('aria-hidden', 'true');
+          a.append(bg, art, el('span', 'tag', t('popular')));
+        } else {
+          const txt = el('div', 'slide-text');
+          txt.append(el('span', 'tag', t('popular')), el('h3', '', g.title), el('p', '', g.author + ' · ' + g.tags.map(tagName).join(', ')));
+          a.append(gameIcon(g), txt);
+        }
       } else {
         a = el('a', 'slide');
         a.href = n.news.href;
